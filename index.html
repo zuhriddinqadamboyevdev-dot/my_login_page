@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Animatsiyali Kirish va Ro'yxatdan o'tish</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Orqa fondagi animatsiyali sharlar */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            animation: float 8s infinite alternate ease-in-out;
+        }
+
+        .circle-1 {
+            width: 320px;
+            height: 320px;
+            background: linear-gradient(135deg, #ff007f, #7a00ff);
+            top: 5%;
+            left: 15%;
+        }
+
+        .circle-2 {
+            width: 280px;
+            height: 280px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            bottom: 5%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(-40px) scale(1.1); }
+        }
+
+        /* 3D Flip Konteyner */
+        .card-container {
+            width: 420px;
+            height: 560px;
+            perspective: 1200px;
+            z-index: 10;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Old (Login) va Orqa (Register) tomonlar */
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 26px;
+            letter-spacing: 1px;
+        }
+
+        /* Yonma-yon joylashgan inputlar (Ism va Familiya uchun) */
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 22px;
+            width: 100%;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 30px 10px 5px;
+            font-size: 15px;
+            color: #fff;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        /* Tug'ilgan kun kalendari ikonkasini oq rangga o'tkazish */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 10px;
+            left: 5px;
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        /* Suzuvchi yozuv animatsiyasi */
+        .input-group input:focus ~ label,
+        .input-group input:not(:placeholder-shown) ~ label,
+        .input-group input[type="date"] ~ label {
+            top: -14px;
+            left: 0;
+            font-size: 12px;
+            color: #00d2ff;
+        }
+
+        .input-group input:focus {
+            border-bottom-color: #00d2ff;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 5px;
+            top: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            user-select: none;
+        }
+
+        .toggle-password:hover {
+            color: #fff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5);
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .btn-register {
+            background: linear-gradient(45deg, #ff007f, #7a00ff);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 210, 255, 0.35);
+        }
+
+        .btn-register:hover {
+            box-shadow: 0 8px 20px rgba(255, 0, 127, 0.35);
+        }
+
+        .switch-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .switch-text span {
+            color: #00d2ff;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-left: 5px;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 13px;
+            min-height: 18px;
+        }
+
+        /* Silkinish animatsiyasi */
+        .shake {
+            animation: shakeAnim 0.4s ease-in-out;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+
+    <div class="card-container" id="card-container">
+        <div class="card" id="card">
+            
+            <!-- OLD TOMON: KIRISH (LOGIN) -->
+            <div class="card-face card-front">
+                <h2>Tizimga Kirish</h2>
+                <form id="login-form" novalidate>
+                    <div class="input-group">
+                        <input type="text" id="login-username" placeholder=" " required>
+                        <label for="login-username">Username</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" id="login-password" placeholder=" " required>
+                        <label for="login-password">Password</label>
+                        <span class="toggle-password" onclick="togglePass('login-password', this)">Ko'rish</span>
+                    </div>
+
+                    <button type="submit" class="btn">Kirish</button>
+                    <p class="message" id="login-msg"></p>
+                </form>
+
+                <p class="switch-text">
+                    Hisobingiz yo'qmi? <span id="to-register">Ro'yxatdan o'tish</span>
+                </p>
+            </div>
+
+            <!-- ORQA TOMON: RO'YXATDAN O'TISH (REGISTER) -->
+            <div class="card-face card-back">
+                <h2>Ro'yxatdan O'tish</h2>
+                <form id="register-form" novalidate>
+                    <div class="row">
+                        <div class="input-group">
+                            <input type="text" id="reg-name" placeholder=" " required>
+                            <label for="reg-name">Ism</label>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="reg-surname" placeholder=" " required>
+                            <label for="reg-surname">Familiya</label>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="date" id="reg-dob" required>
+                        <label for="reg-dob">Tug'ilgan kun</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="reg-username" placeholder=" " required>
+                        <label for="reg-username">Username</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" id="reg-password" placeholder=" " required>
+                        <label for="reg-password">New Password</label>
+                        <span class="toggle-password" onclick="togglePass('reg-password', this)">Ko'rish</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-register">Ro'yxatdan o'tish</button>
+                    <p class="message" id="reg-msg"></p>
+                </form>
+
+                <p class="switch-text">
+                    Hisobingiz bormi? <span id="to-login">Kirish</span>
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const cardContainer = document.getElementById('card-container');
+        const toRegisterBtn = document.getElementById('to-register');
+        const toLoginBtn = document.getElementById('to-login');
+
+        // Sahifalar orasida 3D aylanish (Flip)
+        toRegisterBtn.addEventListener('click', () => {
+            card.classList.add('flipped');
+            clearMessages();
+        });
+
+        toLoginBtn.addEventListener('click', () => {
+            card.classList.remove('flipped');
+            clearMessages();
+        });
+
+        // Parolni ko'rsatish / yashirish
+        function togglePass(inputId, span) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                span.textContent = 'Yashirish';
+            } else {
+                input.type = 'password';
+                span.textContent = "Ko'rish";
+            }
+        }
+
+        // Xatolik bo'lganda silkitish effekti
+        function triggerShake() {
+            cardContainer.classList.remove('shake');
+            void cardContainer.offsetWidth;
+            cardContainer.classList.add('shake');
+        }
+
+        function clearMessages() {
+            document.getElementById('login-msg').textContent = '';
+            document.getElementById('reg-msg').textContent = '';
+        }
+
+        // RO'YXATDAN O'TISH (REGISTER) MANTIQI
+        const registerForm = document.getElementById('register-form');
+        const regMsg = document.getElementById('reg-msg');
+
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('reg-name').value.trim();
+            const surname = document.getElementById('reg-surname').value.trim();
+            const dob = document.getElementById('reg-dob').value;
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value.trim();
+
+            if (!name || !surname || !dob || !username || !password) {
+                regMsg.style.color = '#ff4b5c';
+                regMsg.textContent = "Barcha maydonlarni to'ldiring!";
+                triggerShake();
+                return;
+            }
+
+            if (password.length < 4) {
+                regMsg.style.color = '#ff4b5c';
+                regMsg.textContent = "Parol kamida 4 ta belgidan iborat bo'lsin!";
+                triggerShake();
+                return;
+            }
+
+            // Oldin saqlangan foydalanuvchilarni olish
+            let users = JSON.parse(localStorage.getItem('pro_users')) || [];
+
+            // Username band emasligini tekshirish
+            if (users.some(u => u.username === username)) {
+                regMsg.style.color = '#ff4b5c';
+                regMsg.textContent = "Bu username band! Boshqasini tanlang.";
+                triggerShake();
+                return;
+            }
+
+            // Yangi foydalanuvchini saqlash
+            users.push({ name, surname, dob, username, password });
+            localStorage.setItem('pro_users', JSON.stringify(users));
+
+            regMsg.style.color = '#2ecc71';
+            regMsg.textContent = "Muvaffaqiyatli ro'yxatdan o'tdingiz! Kirish oynasiga o'tilmoqda...";
+            registerForm.reset();
+
+            // 1.5 soniyadan keyin avtomatik Login oynasiga aylantirish
+            setTimeout(() => {
+                card.classList.remove('flipped');
+                regMsg.textContent = '';
+                document.getElementById('login-username').value = username;
+            }, 1500);
+        });
+
+        // KIRISH (LOGIN) MANTIQI
+        const loginForm = document.getElementById('login-form');
+        const loginMsg = document.getElementById('login-msg');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value.trim();
+
+            if (!username || !password) {
+                loginMsg.style.color = '#ff4b5c';
+                loginMsg.textContent = "Username va parolni kiriting!";
+                triggerShake();
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('pro_users')) || [];
+            const validUser = users.find(u => u.username === username && u.password === password);
+
+            if (validUser) {
+                loginMsg.style.color = '#2ecc71';
+                loginMsg.textContent = `Xush kelibsiz, ${validUser.name} ${validUser.surname}! ✅`;
+            } else {
+                loginMsg.style.color = '#ff4b5c';
+                loginMsg.textContent = "Username yoki parol noto'g'ri!";
+                triggerShake();
+            }
+        });
+    </script>
+
+</body>
+</html>
